@@ -122,8 +122,6 @@ def _run_udp_broadcast(port: int, app_name: str):
     s.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
     
     broadcast_targets = [("<broadcast>", UDP_DISCOVERY_PORT), ("127.0.0.1", UDP_DISCOVERY_PORT)]
-    if launcher_node_state.vpn_active and launcher_node_state.vpn_ip:
-        broadcast_targets.append(("26.255.255.255", UDP_DISCOVERY_PORT))
 
     while True:
         try:
@@ -219,12 +217,21 @@ def _heartbeat_to_origin():
     import ssl
     import urllib.request
     ssl_unverified = ssl._create_unverified_context()
-    origin_url = os.environ.get("REV_ORIGIN_URL", "https://rev-network.ddns.net:8000")
+    origin_url = os.environ.get("REV_ORIGIN_URL", "http://127.0.0.1:8000")
     endpoints = [
         "http://127.0.0.1:8000",
-        "http://26.68.132.89:8000",
         origin_url.rstrip('/')
     ]
+    # Check for live Cloudflare DDoS-Shielded Tunnel URL
+    cf_status_file = r"C:\Users\ZarTo\Desktop\Projects\Website\data\tunnel_status.json"
+    if os.path.exists(cf_status_file):
+        try:
+            with open(cf_status_file, "r", encoding="utf-8") as f:
+                t_info = json.load(f)
+                if t_info.get("url"):
+                    endpoints.append(t_info["url"].rstrip('/'))
+        except Exception:
+            pass
 
     while True:
         payload = json.dumps({

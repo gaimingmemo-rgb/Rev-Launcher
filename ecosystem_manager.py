@@ -32,6 +32,18 @@ ECOSYSTEM_APPS = [
         "role": "Autonomous PC Agent"
     },
     {
+        "id": "revision_buddy",
+        "name": "Revision-Buddy",
+        "tagline": "Real-Time On-Screen Autonomous App Builder",
+        "description": "Watch your AI buddy inspect your screen, smoothly glide the mouse, type code, and build your dream apps live in front of you.",
+        "icon": "🤖",
+        "port": None,
+        "entry_point": BASE_PROJECTS_DIR / "Revision-Buddy" / "main.py",
+        "working_dir": BASE_PROJECTS_DIR / "Revision-Buddy",
+        "version": "v1.0 Live",
+        "role": "Autonomous On-Screen Builder"
+    },
+    {
         "id": "rev_network_node",
         "name": "Rev-Network P2P Mesh Node",
         "tagline": "Decentralized Interconnected Server & Shared Power",
@@ -54,6 +66,54 @@ ECOSYSTEM_APPS = [
         "working_dir": BASE_PROJECTS_DIR / "Website",
         "version": "v2.0 Hub",
         "role": "Distribution Bay"
+    },
+    {
+        "id": "noir_dashboard",
+        "name": "Noir Crimson Dashboard",
+        "tagline": "Ecosystem Telemetry Command Deck & App Launcher",
+        "description": "Real-time command deck tracking active mesh nodes, Radmin VPN status, shared compute rating, and suite controls.",
+        "icon": "📊",
+        "port": None,
+        "entry_point": BASE_PROJECTS_DIR / "NoirCrimson_Dashboard" / "main.py",
+        "working_dir": BASE_PROJECTS_DIR / "NoirCrimson_Dashboard",
+        "version": "v2.5 Deck",
+        "role": "Telemetry Command Deck"
+    },
+    {
+        "id": "cyberpunk_notepad",
+        "name": "Cyberpunk Notepad",
+        "tagline": "Tactical Field Notes Editor with Auto-Save",
+        "description": "Distraction-free dark cyber notes editor with automated disk saves, word statistics, and mesh link.",
+        "icon": "📝",
+        "port": None,
+        "entry_point": BASE_PROJECTS_DIR / "Cyberpunk_Notepad" / "main.py",
+        "working_dir": BASE_PROJECTS_DIR / "Cyberpunk_Notepad",
+        "version": "v1.5 Tactical",
+        "role": "Field Notes Editor"
+    },
+    {
+        "id": "winr_runner",
+        "name": "Rev Quick Runner",
+        "tagline": "Cyberpunk Floating Command Runner",
+        "description": "Instant modal runner for launching Windows utilities and Revision shortcuts directly.",
+        "icon": "⚡",
+        "port": None,
+        "entry_point": BASE_PROJECTS_DIR / "WinR_Cmd" / "main.py",
+        "working_dir": BASE_PROJECTS_DIR / "WinR_Cmd",
+        "version": "v1.2 Native",
+        "role": "Fast App Switcher"
+    },
+    {
+        "id": "run_or_dont",
+        "name": "Run Or Don't",
+        "tagline": "3D Multiplayer Horror Nextbot Game",
+        "description": "Survive nextbots across procedural maps in 3D multiplayer over Rev Network P2P / Radmin mesh.",
+        "icon": "🎮",
+        "port": 27015,
+        "entry_point": BASE_PROJECTS_DIR / "run_or_dont" / "main.py",
+        "working_dir": BASE_PROJECTS_DIR / "run_or_dont",
+        "version": "v2.0 3D",
+        "role": "P2P Multiplayer Game"
     }
 ]
 
