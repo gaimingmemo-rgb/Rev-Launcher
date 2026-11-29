@@ -12,8 +12,108 @@ from PySide6.QtWidgets import (
     QLineEdit, QPushButton, QScrollArea, QGridLayout, QFrame,
     QDialog, QMessageBox, QStackedWidget, QTextEdit, QApplication
 )
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import Qt, QTimer, QObject, Signal
 from PySide6.QtGui import QIcon, QFont
+
+
+# ─── UPDATE NOTIFIER (thread-safe Qt bridge) ──────────────────────────────────
+class UpdateSignal(QObject):
+    update_found = Signal(str, str)   # (download_url, new_version)
+
+
+_update_signal = UpdateSignal()
+
+
+class UpdateDialog(QDialog):
+    """Styled update-available dialog — shown when ecosystem_updater detects a new version."""
+
+    def __init__(self, app_name: str, current_ver: str, new_ver: str, download_url: str, parent=None):
+        super().__init__(parent)
+        self.download_url = download_url
+        self.setWindowTitle(f"⚡ {app_name} Update Available")
+        self.setFixedSize(420, 240)
+        self.setStyleSheet("""
+            QDialog  { background: #0a0d13; color: #c9d1d9; }
+            QLabel   { color: #c9d1d9; }
+            QPushButton {
+                background: qlineargradient(x1:0,y1:0,x2:1,y2:0, stop:0 #cc0020, stop:1 #ff1e38);
+                color: #fff; border: none; border-radius: 6px;
+                padding: 10px 24px; font-size: 12px; font-weight: 900; letter-spacing: 1px;
+            }
+            QPushButton:hover { background: #ff3550; }
+            QPushButton#skip_btn {
+                background: #131924; border: 1px solid #2a3650; color: #556070;
+            }
+            QPushButton#skip_btn:hover { border-color: #ff1e38; color: #ff1e38; }
+        """)
+
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(28, 24, 28, 24)
+        lay.setSpacing(14)
+
+        badge = QLabel("⚡ UPDATE AVAILABLE")
+        badge.setStyleSheet("color:#ff1e38;font-size:10px;font-weight:900;letter-spacing:2px;")
+        lay.addWidget(badge)
+
+        title = QLabel(f"{app_name}  {current_ver} → {new_ver}")
+        title.setStyleSheet("color:#fff;font-size:15px;font-weight:900;")
+        lay.addWidget(title)
+
+        body = QLabel(
+            "A new version is ready on the Origin Server.\n"
+            "The installer will launch and the app will restart."
+        )
+        body.setStyleSheet("color:#7a8599;font-size:12px;")
+        body.setWordWrap(True)
+        lay.addWidget(body)
+
+        btns = QHBoxLayout()
+        btns.setSpacing(10)
+
+        skip = QPushButton("Later")
+        skip.setObjectName("skip_btn")
+        skip.clicked.connect(self.reject)
+        btns.addWidget(skip)
+
+        install = QPushButton("⚡ INSTALL NOW")
+        install.clicked.connect(self.accept)
+        btns.addWidget(install)
+
+        lay.addLayout(btns)
+
+    def accept(self):
+        super().accept()
+        # Trigger download in background — updater will handle restart
+        import threading, urllib.request, subprocess, os
+        from pathlib import Path
+        def _do_download():
+            try:
+                temp_dir = Path.home() / "Project Revision" / "Updates"
+                temp_dir.mkdir(parents=True, exist_ok=True)
+                filename = self.download_url.split("/")[-1].split("?")[0] or "Update-Setup.exe"
+                target = temp_dir / filename
+                urllib.request.urlretrieve(self.download_url, str(target))
+                if filename.endswith(".exe"):
+                    subprocess.Popen([str(target)], creationflags=subprocess.CREATE_NEW_CONSOLE if os.name == "nt" else 0)
+                    import time; time.sleep(1)
+                    os._exit(0)
+            except Exception as e:
+                print(f"[Updater] Download failed: {e}")
+        threading.Thread(target=_do_download, daemon=True).start()
+
+
+def _show_update_dialog(download_url: str, new_version: str):
+    """Slot called on the Qt main thread when an update is detected."""
+    dlg = UpdateDialog("Rev-Launcher", "v2.5", new_version, download_url)
+    dlg.exec()
+
+
+_update_signal.update_found.connect(_show_update_dialog)
+
+
+def notify_update_from_thread(download_url: str, new_version: str):
+    """Call this from any background thread to safely show the Qt dialog."""
+    _update_signal.update_found.emit(download_url, new_version)
 
 from config import config, ASSETS_DIR, DOWNLOADS_DIR
 from hydra_engine import hydra_engine

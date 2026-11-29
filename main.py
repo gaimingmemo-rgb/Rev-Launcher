@@ -13,11 +13,20 @@ from PySide6.QtGui import QIcon
 
 from config import ASSETS_DIR
 from rev_network_node import launcher_mesh_server
-from launcher_window import RevLauncherWindow, _ensure_website_server_running
+from launcher_window import RevLauncherWindow, _ensure_website_server_running, notify_update_from_thread
+from ecosystem_updater import enable_ecosystem_autoupdate
 
 def main():
     # Ensure Website Origin Server on port 8000 is active
     _ensure_website_server_running()
+
+    # Enable automated ecosystem auto-update runtime — wired to Qt dialog
+    updater = enable_ecosystem_autoupdate("Rev-Launcher", "v2.5")
+    # Override apply_update to show Qt dialog instead of silent restart
+    _orig_apply = updater.apply_update
+    def _notify_apply(download_url, new_version):
+        notify_update_from_thread(download_url, new_version)
+    updater.apply_update = _notify_apply
 
     # 1. Start embedded Rev-Network P2P Mesh Server (Port 8767, UDP 8769)
     launcher_mesh_server.start()
